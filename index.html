@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tính phí PRUKhỏe Linh Hoạt</title>
+<style>
+:root{--red:#d22630;--red-d:#a81c25;--ink:#1f2430;--muted:#6b7280;--line:#e7e9ee;--bg:#fff7f7;--card:#fff;--green:#137333;--amber:#9a6a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.wrap{max-width:640px;margin:0 auto;padding:14px 12px 120px}
+header{background:linear-gradient(135deg,var(--red),#f04b54);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 6px 18px rgba(210,38,48,.25)}
+header h1{margin:0;font-size:20px}
+header p{margin:5px 0 0;font-size:13px;opacity:.93}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(31,36,48,.05)}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card-head .ttl{font-weight:700;font-size:16px;flex:1}
+.del{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 10px;font-size:13px;color:var(--red-d);cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1;min-width:110px}
+label.lb{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 4px;font-weight:600}
+input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:10px 4px;border:0;background:#fff;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--red);color:#fff;font-weight:700}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.bene{border:1px solid var(--line);border-left:6px solid #ccc;border-radius:14px;margin-top:12px;padding:8px 12px 12px}
+.b-nt{border-left-color:#d22630;background:#fff5f5}
+.b-ngt{border-left-color:#0e7c86;background:#effafa}
+.b-nha{border-left-color:#2563eb;background:#f2f7ff}
+.b-thai{border-left-color:#c2187a;background:#fdf2f8}
+.b-nt .nm,.b-nt .fee{color:#a81c25}
+.b-ngt .nm,.b-ngt .fee{color:#0a5c64}
+.b-nha .nm,.b-nha .fee{color:#1d4fb8}
+.b-thai .nm,.b-thai .fee{color:#9c1163}
+.b-ngt .switch input:checked+.tr{background:#0e7c86}
+.b-nha .switch input:checked+.tr{background:#2563eb}
+.b-thai .switch input:checked+.tr{background:#c2187a}
+.detail-link{display:block;text-align:center;margin-top:12px;padding:12px;background:#fff;border:2px solid var(--red);border-radius:14px;color:var(--red-d);font-weight:700;text-decoration:none;font-size:15px}
+.bene-head{display:flex;align-items:center;gap:8px;margin-top:6px}
+.bene-head .nm{font-weight:700;flex:1}
+.bene-head .fee{font-weight:700;color:var(--red-d);white-space:nowrap}
+.switch{position:relative;width:46px;height:27px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch .tr{position:absolute;inset:0;background:#d5d9e0;border-radius:99px;transition:.15s}
+.switch .tr:after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked+.tr{background:var(--red)}
+.switch input:checked+.tr:after{left:22px}
+.switch input:disabled{cursor:not-allowed}
+.switch input:disabled+.tr{opacity:.4}
+.note{font-size:12.5px;color:var(--muted);margin-top:5px}
+.warn{font-size:12.5px;color:var(--amber);margin-top:5px}
+.geo{display:inline-block;background:#ffe9ea;color:var(--red-d);border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-top:6px}
+.subtotal{display:flex;justify-content:space-between;border-top:2px solid var(--line);margin-top:12px;padding-top:10px;font-weight:700;font-size:16px}
+.subtotal .v{color:var(--red-d)}
+.addbtn{width:100%;margin-top:12px;padding:13px;border:2px dashed #f0b6ba;background:#fff;border-radius:16px;font-size:15px;font-weight:700;color:var(--red-d);cursor:pointer}
+.footbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(31,36,48,.08);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.footbar .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.footbar .tot{flex:1}
+.footbar .tot .l{font-size:12.5px;color:var(--muted)}
+.footbar .tot .v{font-size:21px;font-weight:800;color:var(--red-d);line-height:1.15}
+.footbar .tot .m{font-size:12.5px;color:var(--muted)}
+.copybtn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.disclaimer{font-size:12.5px;color:var(--muted);margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.disclaimer li{margin:3px 0}
+.bands{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.band{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;background:#fffafa}
+.band.cur{border-color:var(--red);background:#ffe9ea;font-weight:700}
+.band .bf{font-weight:700;color:var(--red-d)}
+.imgbtn{width:100%;margin-top:12px;padding:14px;border:0;background:var(--red);color:#fff;border-radius:16px;font-size:16px;font-weight:700;cursor:pointer}
+#imgBox{margin-top:12px}
+#imgBox img{width:100%;border:1px solid var(--line);border-radius:14px;display:block}
+.img-actions{display:flex;gap:10px;margin-top:10px}
+.img-actions button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#1f2430;color:#fff;padding:9px 16px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏥 Tính phí PRUKhỏe Linh Hoạt</h1>
+    <p>Tra biểu phí chính thức của Prudential Việt Nam · Tính cho cả gia đình · Phí năm/người</p>
+  </header>
+  <a class="detail-link" href="https://www.prudential.com.vn/vi/san-pham-bao-hiem/san-pham-ban-cung/san-pham-bao-hiem-pru-khoe-linh-hoat/" target="_blank" rel="noopener">📖 Chi tiết các quyền lợi xem tại đây (trang chính thức Prudential)</a>
+  <div id="members"></div>
+  <button class="addbtn" id="addMember">➕ Thêm thành viên gia đình</button>
+  <button class="imgbtn" id="imgBtn">🖼️ Tạo hình ảnh minh họa để gửi khách</button>
+  <div id="imgBox" hidden>
+    <img id="imgPreview" alt="Bảng minh họa phí PRUKhỏe Linh Hoạt">
+    <div class="img-actions">
+      <button id="imgDownload">⬇️ Tải ảnh về máy</button>
+      <button id="imgShare">📤 Chia sẻ</button>
+    </div>
+    <div class="note" style="text-align:center;margin-top:7px">Hoặc nhấn giữ vào ảnh để lưu / gửi qua Zalo.</div>
+  </div>
+  <div class="disclaimer">
+    <b>Lưu ý khi tư vấn:</b>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li>Phí trên là <b>phí chuẩn theo biểu phí</b> PRUKhỏe Linh Hoạt (prudential.com.vn), chưa gồm phí phụ trội sức khỏe nếu thẩm định yêu cầu.</li>
+      <li>PRUKhỏe Linh Hoạt là sản phẩm <b>bán cùng</b> hợp đồng chính; định kỳ đóng phí theo hợp đồng chính. Số “quy đổi/tháng” chỉ là phí năm ÷ 12 để tham khảo.</li>
+      <li>Đồng chi trả chỉ áp dụng khi điều trị tại bệnh viện/phòng khám tư. Dưới 6 tuổi hoặc từ 76 tuổi: đồng chi trả Nội trú cố định 20%.</li>
+      <li>Hạn mức tùy chọn suy ra từ hạn mức Nội trú: Ngoại trú chọn 2%/4%/6% (trần 150 triệu); Nha khoa theo lựa chọn Ngoại trú 1%/1,5%/2% (trần 30 triệu); Thai sản 8% (trần 200 triệu), nữ 18–50 tuổi, tham gia tối đa 45 tuổi. Nha khoa/Thai sản chỉ tham gia kèm Ngoại trú.</li>
+      <li>Tuổi tham gia: 30 ngày – 70 tuổi; tái tục hằng năm tối đa tới sau sinh nhật 100 tuổi. Phí chính thức theo tài liệu minh họa bán hàng.</li>
+      <li><b>Phí xét lại mỗi năm tái tục</b> theo Tuổi Bảo Hiểm (tuổi tại sinh nhật gần nhất trước ngày kỷ niệm hợp đồng): Nội trú và Ngoại trú nhảy bậc khi sang nhóm tuổi mới, giữ nguyên trong cùng nhóm tuổi; Nha khoa và Thai sản phí phẳng, không đổi theo tuổi. Prudential có quyền điều chỉnh biểu phí khi được Bộ Tài chính chấp thuận, báo trước 3 tháng.</li>
+      <li>* Tuổi bảo hiểm = tuổi tại lần sinh nhật gần nhất trước ngày hiệu lực/kỷ niệm hợp đồng. Bảng khung tuổi giả định giữ nguyên gói và biểu phí hiện hành, hợp đồng chính còn hiệu lực.</li>
+      <li>Thay đổi gói/hạn mức: yêu cầu trước ngày kỷ niệm 30 ngày, tối đa 1 lần/năm hợp đồng; tăng hạn mức có thể phải kiểm tra sức khỏe thẩm định. Đổi tỷ lệ đồng chi trả Nội trú (6–75 tuổi): chỉ 1 lần duy nhất trong suốt thời hạn bảo hiểm.</li>
+    </ul>
+  </div>
+</div>
+<div class="footbar"><div class="in">
+  <div class="tot"><div class="l">Tổng phí gia đình / năm</div><div class="v" id="grandTotal">—</div><div class="m" id="grandMonthly"></div></div>
+  <button class="copybtn" id="copyBtn">📋 Sao chép bảng tính</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const NT_HM=[100,200,300,500,600,800,1000,2000,3000,5000];
+const NT0=[[0,0,[2478,4496,7324,14524,21886,27310,32734]],[1,4,[2478,4496,7324,14524,21882,27308,32730]],[5,5,[1450,2730,4010,6870,10194,12440,14686,16192,23110,24310]],[6,9,[1900,3576,5254,9000,13352,16296,19240,21210,30274,31846]],[10,14,[1360,2332,3302,4760,7100,8730,10358,11424,16300,17152]],[15,19,[1446,2500,3550,5074,7602,9404,11206,12356,17638,18552]],[20,24,[1460,2766,4074,5558,8598,11118,13640,15038,21464,22578]],[25,29,[1784,3134,4482,6468,9690,11994,14298,15764,22496,23668]],[30,34,[1848,3254,4660,6734,10088,12484,14882,16406,23416,24636]],[35,39,[1928,3408,4886,7068,10590,13104,15622,17222,24578,25862]],[40,44,[1962,3468,4972,7194,10780,13342,15906,17534,25024,26326]],[45,49,[2034,3620,5204,8398,12582,15576,18572,20474,29224,30742]],[50,54,[2356,4224,6088,9852,14760,18270,21784,24018,34284,36064]],[55,59,[2902,5564,8226,12224,18320,22680,27044,29812,42550,44762]],[60,64,[3538,6820,10102,16170,24234,30008,35784,39456,56308,59236]],[65,70,[4620,8906,13190,21290,31904,39512,47118,51948,74134,77992]],[71,74,[4970,9600,14226,22988,34450,42660,50870,56084,80052,84212]],[75,75,[6212,12000,17784,24198,36262,44904,53546,59038,84266,88646]],[76,80,[4766,9206,13644,18564,27820,34450,41082,45294,64644,68006]],[81,85,[6302,11400,16498,23910,35746,44112,52478,57858,82578,86874]],[86,90,[6616,11970,17322,25108,37536,46318,55102,60752,86706,91216]],[91,95,[7610,13766,19922,28872,43162,53264,63366,69864,99712,104896]],[96,100,[8750,15830,22910,33204,49638,61256,72872,80344,114672,120630]]];
+const NT20=[[0,0,[2478,4496,7324,14524,21886,27310,32734]],[1,4,[2478,4496,7324,14524,21882,27308,32730]],[5,9,[1450,2730,4010,6870,10194,12440,14686,16192,23110,24310]],[10,14,[1038,1780,2520,3634,5420,6664,7906,8720,12442,13092]],[15,19,[1104,1908,2710,3874,5802,7178,8554,9432,13464,14162]],[20,24,[1114,2112,3110,4242,6564,8488,10412,11478,16384,17234]],[25,29,[1362,2392,3422,4938,7398,9156,10914,12034,17172,18066]],[30,34,[1410,2484,3558,5140,7700,9530,11360,12524,17874,18806]],[35,39,[1472,2602,3730,5396,8084,10002,11924,13148,18762,19742]],[40,44,[1498,2648,3796,5492,8228,10186,12142,13384,19102,20096]],[45,49,[1552,2764,3972,6410,9604,11890,14176,15628,22308,23468]],[50,54,[1798,3224,4648,7520,11268,13948,16630,18334,26172,27530]],[55,59,[2216,4248,6280,9332,13984,17314,20644,22756,32480,34170]],[60,64,[2700,5206,7712,12344,18498,22908,27316,30120,42982,45218]],[65,70,[3526,6798,10068,16252,24354,30162,35968,39656,56592,59536]],[71,74,[3794,7328,10860,17548,26298,32564,38832,42812,61108,64284]],[75,75,[4742,9160,13576,18472,27680,34278,40876,45068,64324,67668]],[76,80,[4766,9206,13644,18564,27820,34450,41082,45294,64644,68006]],[81,85,[6302,11400,16498,23910,35746,44112,52478,57858,82578,86874]],[86,90,[6616,11970,17322,25108,37536,46318,55102,60752,86706,91216]],[91,95,[7610,13766,19922,28872,43162,53264,63366,69864,99712,104896]],[96,100,[8750,15830,22910,33204,49638,61256,72872,80344,114672,120630]]];
+const NGT_HM=[2,4,6,8,10,12,16,18,20,24,30,32,36,40,48,60,80,100,120,150];
+const NGT=[[0,0,[1770,2940,4110,5234,6358,7482,9728,10852,11976,13414,15570,16288,17724,19162,22038,26350]],[1,4,[710,1178,1648,2098,2550,3000,3900,4352,4802,5378,6244,6532,7108,7684,8836,10566]],[5,9,[408,676,948,1206,1466,1724,2242,2502,2760,3092,3588,3754,4084,4416,5078,6072,6902,8282,9662,10800]],[10,14,[230,386,538,686,832,980,1274,1420,1568,1756,2038,2132,2320,2508,2884,3446,3916,4700,5484,6130]],[15,19,[216,358,502,640,776,914,1190,1326,1464,1640,1904,1992,2168,2344,2696,3224,3662,4396,5130,5734]],[20,24,[218,360,506,644,784,922,1200,1340,1478,1654,1920,2008,2184,2360,2716,3248,3690,4430,5166,5776]],[25,29,[234,392,546,696,844,994,1294,1442,1592,1782,2070,2164,2356,2546,2928,3502,3980,4776,5572,6230]],[30,34,[260,432,606,772,936,1102,1434,1598,1764,1976,2292,2398,2608,2820,3244,3878,4406,5288,6170,6896]],[35,39,[284,474,660,840,1022,1202,1562,1744,1924,2154,2502,2616,2848,3078,3540,4234,4810,5772,6734,7528]],[40,44,[302,504,704,896,1090,1282,1666,1860,2052,2298,2668,2790,3036,3282,3774,4514,5130,6156,7180,8026]],[45,49,[340,564,792,1008,1224,1440,1870,2086,2302,2578,2992,3130,3406,3682,4234,5062,5754,6906,8054,9004]],[50,54,[352,588,820,1044,1268,1492,1940,2164,2388,2674,3104,3248,3534,3820,4392,5250,5968,7160,8356,9340]],[55,59,[398,662,924,1176,1430,1682,2188,2442,2694,3018,3504,3664,3988,4312,4958,5926,6736,8084,9430,10540]],[60,64,[420,698,974,1240,1506,1772,2306,2572,2838,3178,3690,3860,4202,4542,5222,6244,7098,8516,9938,11108]],[65,70,[562,938,1308,1658,2010,2360,3062,3414,3764,4216,4894,5118,5570,6022,6926,8282,9412,11290,13174,14726]],[71,75,[672,1118,1564,1978,2390,2804,3632,4044,4458,4994,5796,6064,6598,7134,8204,9808,11144,13374,15604,17444]],[76,80,[890,1480,2068,2622,3176,3730,4836,5390,5944,6656,7726,8082,8796,9508,10934,13074,14856,17828,20800,23252]],[81,85,[1252,2080,2908,3686,4466,5244,6802,7582,8360,9364,10868,11370,12372,13376,15382,18392,20896,25076,29256,32704]],[86,90,[1380,2294,3208,4066,4924,5782,7500,8358,9216,10322,11982,12536,13642,14748,16960,20276,23040,27648,32258,36060]],[91,95,[1586,2638,3688,4676,5662,6650,8626,9612,10600,11872,13780,14414,15686,16958,19502,23318,26494,31794,37094,41466]],[96,100,[1826,3034,4240,5376,6512,7648,9918,11054,12190,13652,15846,16578,18040,19502,22428,26816,30470,36562,42658,47686]]];
+const NHA_HM=[1,1.5,2,3,4,4.5,5,6,7.5,8,9,10,12,15,16,20,30];
+const NHA=[662,816,966,1188,1410,1522,1632,1856,2188,2300,2522,2744,3118,3678,3864,4612,6480];
+const THAI_HM=[8,16,24,40,48,64,80,160,200];
+const THAI=[3647,7211,10837,17709,21098,25512,29926,43986,48182];
+/* Dữ liệu: biểu phí chính thức PRUKhỏe Linh Hoạt (nghìn đồng/năm), nguồn prudential.com.vn */
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('vi-VN')+'đ';
+const hmLabel=v=>v>=1000?(v/1000).toLocaleString('vi-VN')+' tỷ':v.toLocaleString('vi-VN')+' triệu';
+function rowOf(table,age){for(const r of table){if(age>=r[0]&&age<=r[1])return r[2];}return null;}
+function feeOf(table,age,idx){const v=rowOf(table,age);if(!v||idx>=v.length)return null;return v[idx]*1000;}
+
+let members=[mkMember()];
+function mkMember(){return{name:'',age:30,gender:'F',nt:3,dct:0,ngt:false,lc:1,nha:false,thai:false};}
+
+function normalize(m){
+  m.age=Math.max(0,Math.min(100,parseInt(m.age)||0));
+  if(m.age<6||m.age>=76)m.dct=20;
+  const ntRow=rowOf(NT0,m.age); if(ntRow&&m.nt>=ntRow.length)m.nt=ntRow.length-1;
+  if(!m.ngt){m.nha=false;m.thai=false;}
+  if(m.gender!=='F'||m.age<18||m.age>49)m.thai=false;
+}
+/* Hạn mức tùy chọn suy ra từ hạn mức Nội trú (QT&ĐK 1.5–1.7):
+   Ngoại trú LC1/2/3 = 2/4/6% (trần 150tr) · Nha theo LC = 1/1,5/2% (trần 30tr) · Thai = 8% (trần 200tr) */
+const LC_NGT=[0.02,0.04,0.06], LC_NHA=[0.01,0.015,0.02];
+function hmOf(m){
+  const base=NT_HM[m.nt];
+  return{ngt:Math.min(base*LC_NGT[m.lc-1],150),
+         nha:Math.min(base*LC_NHA[m.lc-1],30),
+         thai:Math.min(base*0.08,200)};
+}
+function calc(m){
+  normalize(m);
+  const hm=hmOf(m);
+  const nt=feeOf(m.dct===20?NT20:NT0,m.age,m.nt);
+  const ngt=m.ngt?feeOf(NGT,m.age,NGT_HM.indexOf(hm.ngt)):0;
+  const nha=m.nha?NHA[NHA_HM.indexOf(hm.nha)]*1000:0;
+  const thai=m.thai?THAI[THAI_HM.indexOf(hm.thai)]*1000:0;
+  return{nt,ngt,nha,thai,hm,total:(nt||0)+(ngt||0)+nha+thai};
+}
+const BANDS=NT0.map(r=>[r[0],r[1]]);
+function bandsFor(m){
+  /* Chiếu đủ mọi khung tuổi tới 96–100 theo Điều 7 QT&ĐK (tái tục tối đa sau sinh nhật 100) */
+  let i=BANDS.findIndex(b=>m.age>=b[0]&&m.age<=b[1]); if(i<0)i=BANDS.length-1;
+  return BANDS.slice(i);
+}
+function calcAt(m,age){const c=Object.assign({},m,{age});return calc(c).total;}
+function geoOf(hm){return hm<=500?'🇻🇳 Phạm vi: Việt Nam':hm<=2000?'🌏 Phạm vi: Châu Á':'🌍 Phạm vi: Toàn cầu';}
+function options(hms,sel,avail){return hms.map((h,i)=>i<avail?`<option value="${i}"${i===sel?' selected':''}>${hmLabel(h)}</option>`:'').join('');}
+
+function render(){
+  const box=$('#members');box.innerHTML='';
+  let grand=0;
+  members.forEach((m,i)=>{
+    const c=calc(m);grand+=c.total;
+    const ntAvail=(rowOf(NT0,m.age)||[]).length;
+    const dctLocked=m.age<6||m.age>=76;
+    const thaiOK=m.gender==='F'&&m.age>=18&&m.age<=49;
+    const card=document.createElement('div');card.className='card';
+    card.innerHTML=`
+    <div class="card-head"><div class="ttl">👤 Thành viên ${i+1}${m.name?' — '+esc(m.name):''}</div>
+      ${members.length>1?`<button class="del" data-act="del" data-i="${i}">✕ Xóa</button>`:''}</div>
+    <div class="row">
+      <div class="field" style="flex:1.4"><label class="lb">Tên (không bắt buộc)</label>
+        <input type="text" data-i="${i}" data-f="name" value="${esc(m.name)}" placeholder="VD: Chồng / Vợ / Con"></div>
+      <div class="field"><label class="lb">Tuổi bảo hiểm *</label>
+        <input type="number" min="0" max="100" inputmode="numeric" data-i="${i}" data-f="age" value="${m.age}"></div>
+      <div class="field"><label class="lb">Giới tính</label>
+        <div class="seg">
+          <button data-i="${i}" data-f="gender" data-v="M" class="${m.gender==='M'?'on':''}">Nam</button>
+          <button data-i="${i}" data-f="gender" data-v="F" class="${m.gender==='F'?'on':''}">Nữ</button>
+        </div></div>
+    </div>
+    ${m.age>70?'<div class="warn">⚠️ Tuổi tham gia tối đa 70 — mức phí này chỉ áp dụng khi hợp đồng tái tục.</div>':''}
+    ${m.age===0?'<div class="note">Trẻ từ 30 ngày tuổi mới tham gia được.</div>':''}
+
+    <div class="bene b-nt">
+      <div class="bene-head"><div class="nm">🏨 Quyền lợi Nội trú <span style="color:var(--muted);font-weight:400">(bắt buộc)</span></div>
+        <div class="fee">${c.nt!=null?fmt(c.nt):'—'}</div></div>
+      <div class="row">
+        <div class="field"><label class="lb">Hạn mức/năm</label>
+          <select data-i="${i}" data-f="nt">${options(NT_HM,m.nt,ntAvail)}</select></div>
+        <div class="field"><label class="lb">Đồng chi trả</label>
+          <div class="seg">
+            <button data-i="${i}" data-f="dct" data-v="0" class="${m.dct===0?'on':''}" ${dctLocked?'disabled':''}>0%</button>
+            <button data-i="${i}" data-f="dct" data-v="20" class="${m.dct===20?'on':''}" ${dctLocked?'disabled':''}>20%</button>
+          </div></div>
+      </div>
+      <span class="geo">${geoOf(NT_HM[m.nt])}</span>
+      ${dctLocked?'<div class="note">Dưới 6 tuổi / từ 76 tuổi: đồng chi trả cố định 20% theo QT&amp;ĐK.</div>':''}
+      ${ntAvail<NT_HM.length?'<div class="note">Độ tuổi này hạn mức Nội trú tối đa '+hmLabel(NT_HM[ntAvail-1])+' theo biểu phí.</div>':''}
+    </div>
+
+    <div class="bene b-ngt">
+      <div class="bene-head">
+        <label class="switch"><input type="checkbox" data-i="${i}" data-f="ngt" ${m.ngt?'checked':''}><span class="tr"></span></label>
+        <div class="nm">🩺 Quyền lợi Ngoại trú</div><div class="fee">${m.ngt&&c.ngt!=null?fmt(c.ngt):''}</div></div>
+      ${m.ngt?`<label class="lb">Lựa chọn hạn mức (% hạn mức Nội trú)</label>
+      <div class="seg">
+        <button data-i="${i}" data-f="lc" data-v="1" class="${m.lc===1?'on':''}">LC 1 · 2%</button>
+        <button data-i="${i}" data-f="lc" data-v="2" class="${m.lc===2?'on':''}">LC 2 · 4%</button>
+        <button data-i="${i}" data-f="lc" data-v="3" class="${m.lc===3?'on':''}">LC 3 · 6%</button>
+      </div>
+      <div class="note">Hạn mức Ngoại trú: <b>${hmLabel(c.hm.ngt)}/năm</b>${NT_HM[m.nt]*LC_NGT[m.lc-1]>150?' (đã chạm trần 150 triệu)':''}</div>`:''}
+    </div>
+
+    <div class="bene b-nha">
+      <div class="bene-head">
+        <label class="switch"><input type="checkbox" data-i="${i}" data-f="nha" ${m.nha?'checked':''} ${m.ngt?'':'disabled'}><span class="tr"></span></label>
+        <div class="nm">🦷 Quyền lợi Nha khoa</div><div class="fee">${m.nha?fmt(c.nha):''}</div></div>
+      ${!m.ngt?'<div class="note">Cần bật Ngoại trú trước (theo chương trình bảo hiểm).</div>':''}
+      ${m.nha?`<div class="note">Hạn mức Nha khoa: <b>${hmLabel(c.hm.nha)}/năm</b> — tự xác định theo Lựa chọn ${m.lc} của Ngoại trú (${['1%','1,5%','2%'][m.lc-1]} hạn mức Nội trú${NT_HM[m.nt]*LC_NHA[m.lc-1]>30?', chạm trần 30 triệu':''}).</div>`:''}
+    </div>
+
+    <div class="bene b-thai">
+      <div class="bene-head">
+        <label class="switch"><input type="checkbox" data-i="${i}" data-f="thai" ${m.thai?'checked':''} ${m.ngt&&thaiOK?'':'disabled'}><span class="tr"></span></label>
+        <div class="nm">🤰 Quyền lợi Thai sản</div><div class="fee">${m.thai?fmt(c.thai):''}</div></div>
+      ${!m.ngt?'<div class="note">Cần bật Ngoại trú trước (theo chương trình bảo hiểm).</div>':
+        !thaiOK?'<div class="note">Chỉ dành cho nữ 18–49 tuổi.</div>':''}
+      ${m.thai&&m.age>45?'<div class="warn">⚠️ Tham gia Thai sản tối đa 45 tuổi — mức phí này chỉ đúng khi đã tham gia trước đó và tái tục.</div>':''}
+      ${m.thai?`<div class="note">Hạn mức Thai sản: <b>${hmLabel(c.hm.thai)}/năm</b> — bằng 8% hạn mức Nội trú${NT_HM[m.nt]*0.08>200?' (đã chạm trần 200 triệu)':''}. Sinh thường tối đa 50% hạn mức, sinh mổ 100%.</div>`:''}
+    </div>
+
+    <div class="subtotal"><div>Tổng phí thành viên ${i+1}</div><div class="v">${fmt(c.total)}/năm</div></div>
+    <div class="note" style="margin-top:9px">📈 Phí/năm theo từng khung tuổi nếu giữ nguyên gói (xét lại theo Tuổi Bảo Hiểm mỗi kỳ tái tục, theo biểu phí hiện hành):</div>
+    <div class="bands">${bandsFor(m).map((b,j)=>{
+      const f=calcAt(m,Math.max(b[0],m.age));
+      const lbl=b[0]===b[1]?b[0]+' tuổi':b[0]+'–'+b[1]+' tuổi';
+      const tag=(j===0?' · hiện tại':'')+(m.thai&&b[0]>49?' · hết Thai sản':'')+(m.dct===0&&b[0]>=76?' · ĐCT 20%':'');
+      return `<div class="band${j===0?' cur':''}">${lbl}${tag}<br><span class="bf">${fmt(f)}/năm</span></div>`;}).join('')}</div>`;
+    box.appendChild(card);
+  });
+  $('#grandTotal').textContent=fmt(grand);
+  $('#grandMonthly').textContent='Quy đổi tham khảo: '+fmt(Math.round(grand/12))+'/tháng';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+document.addEventListener('input',e=>{
+  const el=e.target,i=el.dataset&&el.dataset.i,f=el.dataset&&el.dataset.f;
+  if(i==null||!f)return;const m=members[+i];if(!m)return;
+  if(f==='name'){m.name=el.value;return;} /* không render lại khi gõ tên để khỏi mất focus */
+  if(f==='age')m.age=el.value;
+  else if(el.type==='checkbox')m[f]=el.checked;
+  else m[f]=parseInt(el.value);
+  render();
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  if(el.dataset.act==='del'){members.splice(+el.dataset.i,1);render();return;}
+  const i=el.dataset.i,f=el.dataset.f;
+  if(i==null||!f)return;const m=members[+i];if(!m)return;
+  m[f]=(f==='dct'||f==='lc')?parseInt(el.dataset.v):el.dataset.v;
+  render();
+});
+$('#addMember').onclick=()=>{members.push(mkMember());render();
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});};
+$('#copyBtn').onclick=async()=>{
+  let grand=0;const lines=['🏥 BẢNG TÍNH PHÍ PRUKHỎE LINH HOẠT (phí năm)'];
+  members.forEach((m,i)=>{const c=calc(m);grand+=c.total;
+    lines.push('',`👤 ${m.name||('Thành viên '+(i+1))} — ${m.age} tuổi, ${m.gender==='F'?'Nữ':'Nam'}`);
+    lines.push(`• Nội trú ${hmLabel(NT_HM[m.nt])}, đồng chi trả ${m.dct}% (${geoOf(NT_HM[m.nt]).replace(/^[^ ]+ /,'')}): ${fmt(c.nt||0)}`);
+    if(m.ngt)lines.push(`• Ngoại trú Lựa chọn ${m.lc} (${['2%','4%','6%'][m.lc-1]} Nội trú) — hạn mức ${hmLabel(c.hm.ngt)}: ${fmt(c.ngt||0)}`);
+    if(m.nha)lines.push(`• Nha khoa hạn mức ${hmLabel(c.hm.nha)}: ${fmt(c.nha)}`);
+    if(m.thai)lines.push(`• Thai sản hạn mức ${hmLabel(c.hm.thai)}: ${fmt(c.thai)}`);
+    lines.push(`→ Tổng: ${fmt(c.total)}/năm`);});
+  lines.push('',`💰 TỔNG PHÍ GIA ĐÌNH: ${fmt(grand)}/năm (quy đổi tham khảo ${fmt(Math.round(grand/12))}/tháng)`);
+  lines.push('Phí chuẩn theo biểu phí PRUKhỏe Linh Hoạt, chưa gồm phụ trội sức khỏe nếu có. Sản phẩm bán cùng hợp đồng chính.');
+  const text=lines.join('\n');
+  try{await navigator.clipboard.writeText(text);toast('✅ Đã sao chép bảng tính');}
+  catch(_){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('✅ Đã sao chép bảng tính');}catch(e){toast('⚠️ Không sao chép được trên máy này');}ta.remove();}
+};
+let toastTimer;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ===== Tạo hình ảnh minh họa (canvas, không thư viện ngoài) ===== */
+function buildImage(){
+  const W=1000,P=48,rows=[];let grand=0;
+  const today=new Date().toLocaleDateString('vi-VN');
+  members.forEach((m,i)=>{
+    const c=calc(m);grand+=c.total;
+    rows.push({t:'member',text:`${m.name||('Thành viên '+(i+1))} — ${m.age} tuổi, ${m.gender==='F'?'Nữ':'Nam'}`});
+    rows.push({t:'line',l:`Nội trú ${hmLabel(NT_HM[m.nt])} · Đồng chi trả ${m.dct}% · ${geoOf(NT_HM[m.nt]).replace(/^[^ ]+ /,'')}`,r:fmt(c.nt||0)});
+    if(m.ngt)rows.push({t:'line',l:`Ngoại trú LC${m.lc} (${['2%','4%','6%'][m.lc-1]}) — hạn mức ${hmLabel(c.hm.ngt)}`,r:fmt(c.ngt||0)});
+    if(m.nha)rows.push({t:'line',l:`Nha khoa — hạn mức ${hmLabel(c.hm.nha)}`,r:fmt(c.nha)});
+    if(m.thai)rows.push({t:'line',l:`Thai sản — hạn mức ${hmLabel(c.hm.thai)}`,r:fmt(c.thai)});
+    rows.push({t:'sub',l:'Tổng phí/năm',r:fmt(c.total)});
+    rows.push({t:'bandhead',text:'Phí/năm theo khung tuổi (giữ nguyên gói):'});
+    const bs=bandsFor(m);
+    for(let j=0;j<bs.length;j+=2){
+      const cell=b=>{const lbl=b[0]===b[1]?b[0]+' tuổi':b[0]+'–'+b[1]+' tuổi';
+        return lbl+': '+fmt(calcAt(m,Math.max(b[0],m.age)));};
+      rows.push({t:'band',l:cell(bs[j]),r:bs[j+1]?cell(bs[j+1]):''});
+    }
+    rows.push({t:'gap'});
+  });
+  const H={member:52,line:42,sub:48,bandhead:40,band:38,gap:26};
+  const bodyH=rows.reduce((a,r)=>a+H[r.t],0);
+  const totalH=150+bodyH+120+150;
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=totalH*2;
+  const x=cv.getContext('2d');x.scale(2,2);
+  x.fillStyle='#ffffff';x.fillRect(0,0,W,totalH);
+  const grad=x.createLinearGradient(0,0,W,150);grad.addColorStop(0,'#d22630');grad.addColorStop(1,'#f04b54');
+  x.fillStyle=grad;x.fillRect(0,0,W,150);
+  x.fillStyle='#fff';x.textBaseline='alphabetic';
+  x.font='700 42px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('Bảng minh họa phí PRUKhỏe Linh Hoạt',P,66);
+  x.font='400 27px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('Bảo hiểm sức khỏe bán cùng · Phí năm · Ngày '+today,P,112);
+  let y=150+16;
+  for(const r of rows){
+    y+=H[r.t];
+    if(r.t==='member'){x.fillStyle='#1f2430';x.font='700 34px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText(r.text,P,y-12);}
+    else if(r.t==='line'||r.t==='sub'){
+      x.font=(r.t==='sub'?'700':'400')+' 29px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+      x.fillStyle=r.t==='sub'?'#a81c25':'#1f2430';x.fillText(r.l,P,y-10);
+      x.textAlign='right';x.fillText(r.r,W-P,y-10);x.textAlign='left';
+      if(r.t==='sub'){x.strokeStyle='#e7e9ee';x.beginPath();x.moveTo(P,y-H.sub+8);x.lineTo(W-P,y-H.sub+8);x.stroke();}
+    }
+    else if(r.t==='bandhead'){x.fillStyle='#6b7280';x.font='600 25px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';x.fillText(r.text,P,y-8);}
+    else if(r.t==='band'){x.fillStyle='#1f2430';x.font='400 27px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+      x.fillText(r.l,P,y-8);if(r.r)x.fillText(r.r,W/2+10,y-8);}
+  }
+  y+=14;x.strokeStyle='#d22630';x.lineWidth=3;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();
+  x.fillStyle='#a81c25';x.font='800 40px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('Tổng phí gia đình: '+fmt(grand)+'/năm',P,y+58);
+  x.fillStyle='#6b7280';x.font='400 26px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('Quy đổi tham khảo: '+fmt(Math.round(grand/12))+'/tháng',P,y+100);
+  const notes=['Chi tiết quyền lợi: prudential.com.vn/vi/san-pham-bao-hiem/san-pham-ban-cung/san-pham-bao-hiem-pru-khoe-linh-hoat/',
+    'Phí chuẩn theo biểu phí PRUKhỏe Linh Hoạt hiện hành (prudential.com.vn), chưa gồm phụ trội sức khỏe nếu thẩm định yêu cầu.',
+    'Phí xét lại mỗi năm tái tục theo Tuổi Bảo Hiểm; Nha khoa/Thai sản phí phẳng theo tuổi. Sản phẩm bán cùng hợp đồng chính, định kỳ đóng theo hợp đồng chính.'];
+  let ny=y+150;
+  x.font='400 23px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  for(const n of notes){
+    const words=n.split(' ');let line='';
+    for(const w of words){if(x.measureText(line+' '+w).width>W-2*P){x.fillText(line,P,ny);ny+=32;line=w;}else line=line?line+' '+w:w;}
+    if(line){x.fillText(line,P,ny);ny+=32;}
+  }
+  return cv;
+}
+let imgBlob=null;
+$('#imgBtn').onclick=()=>{
+  const cv=buildImage();
+  $('#imgPreview').src=cv.toDataURL('image/png');
+  $('#imgBox').hidden=false;
+  cv.toBlob(b=>{imgBlob=b;},'image/png');
+  $('#imgBox').scrollIntoView({behavior:'smooth',block:'center'});
+  toast('✅ Đã tạo hình ảnh minh họa');
+};
+$('#imgDownload').onclick=()=>{
+  if(!imgBlob)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(imgBlob);
+  a.download='minh-hoa-phi-prukhoe-linh-hoat.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+$('#imgShare').onclick=async()=>{
+  if(!imgBlob)return;
+  const f=new File([imgBlob],'minh-hoa-phi-prukhoe-linh-hoat.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:'Bảng minh họa phí PRUKhỏe Linh Hoạt'});}catch(_){}
+  }else toast('Máy này chưa hỗ trợ chia sẻ trực tiếp — Lan tải ảnh về rồi gửi nhé');
+};
+render();
+</script>
+</body>
+</html>
